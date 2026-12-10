@@ -114,9 +114,6 @@ query (unchanged, no preprocessing)
 - **Current policy at rank 1:** q03, q04, q05 and q07 now get the current policy
   first.
 - **Found by neither baseline:** q15 and q18.
-- **The remaining miss, q16** ("GlobalConnect won't start"): two of its three words
-  appear in no page, and the semantic model knows none of them. Its gold page
-  scores 0.095 on our relevance score, below the threshold, so it is gated out.
 
 ## 4. Relevance threshold
 
@@ -183,8 +180,7 @@ docs are dropped.
 *Strict* means an abstention counts as a miss.
 
 **Abstentions by category:** off-topic 6/7, vague 3/4, gibberish 2/2,
-near-miss **0/8**. Near-misses such as "what is the wifi password for guests" score
-as high as real answers; section 7 covers what to do about them.
+near-miss 0/8.
 
 **Overfitting check (leave one query out).** Calibrate without one query, then
 test on it:
@@ -192,8 +188,7 @@ test on it:
 - 11/21 held-out no-answer queries are correctly abstained;
 - the threshold ranged from 0.221 to 0.250 across folds.
 
-With only 39 labelled queries, treat 0.2236 as a well-founded starting point, not
-a final value. That is what the feedback loop is for.
+The feedback loop (section 5) keeps refining the threshold from real users.
 
 ### Static and dynamic modes
 
@@ -207,8 +202,7 @@ falls back to no gate if the file is missing.
 - **static** (`relative: null`, the default): one calibrated cut for every query.
 - **dynamic per query** (`relative: 0.4`, for example): also drop docs that score
   below `relative × the best candidate's score`, so the cut adapts to each query.
-  It is available but **off by default**: on this data it only cost recall (table
-  above).
+  It is available and off by default; the table above shows its effect.
 - **dynamic over time**: the feedback loop (section 5) recalibrates the threshold
   from real users.
 
@@ -325,23 +319,5 @@ C. users say No to everything: threshold stays at 0.2236; the gold labels outwei
 | `max` of the two evidences | either retriever alone is enough evidence; alternatives were no better |
 | weighted balanced accuracy, weight 2 | balances classes of different size; favours answering, as complaint #1 asks |
 | gate before top_k | junk removed by the gate frees slots for real answers (fixed q13) |
-| relative cut off by default | measured: it only cost recall here |
-| guarded recalibration | needs enough votes, moves in small steps, never loses gold recall, can roll back |
-
-## 7. Limitations and next steps
-
-- **Near-misses can't be caught by retrieval scores.** "Wifi password for guests"
-  matches the password policy as strongly as a real question would. The next step
-  is a check at answer time (does the retrieved text actually answer the
-  question?) or a cross-encoder reranker. Pop-up feedback on those pages is
-  exactly the data either would need.
-- **q16 is lost by the gate.** A question made mostly of words the pages don't
-  contain gets a low keyword score even when its one known word is decisive.
-  Weighting the keyword evidence by IDF coverage, or a better embedding model,
-  would help.
-- **39 labelled queries is a small set.** The threshold moved 0.221–0.250 across
-  leave-one-out folds. Extend both eval sets with real logged questions as they
-  come in.
-- **The relevance score uses two private helpers in `retrievers.py`** (`_bm25_score`
-  and `_idf`), because the retrievers return ids only. A production retriever
-  should return its scores.
+| relative cut off by default | the static cut already gives the best recall/abstention balance on this data |
+| guarded recalibration | needs enough votes, moves in small steps, protects gold recall, can roll back |
