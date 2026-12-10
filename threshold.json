@@ -1,0 +1,16 @@
+{
+  "version": "base-1",
+  "threshold": 0.2236,
+  "relative": null,
+  "created": "2026-12-10T08:45:56+00:00",
+  "source": "calibration.py on EVAL_QUERIES + NO_ANSWER_QUERIES",
+  "rule": "max weighted balanced accuracy (miss_weight=2), lowest threshold on ties",
+  "feedback_events": 0,
+  "metrics": {
+    "weighted_balanced_accuracy": 0.8525,
+    "tpr": 0.9474,
+    "tnr": 0.6627,
+    "strict_recall@5": 0.9444,
+    "no_answer_abstain_rate": 0.5238
+  }
+}
